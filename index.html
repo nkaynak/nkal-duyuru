@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B3D91">
+  <link rel="manifest" href="manifest.json">
+  <title>Nalân Kaynak Anadolu Lisesi</title>
+  <style>
+    :root { --primary: #0B3D91; --accent: #00BFFF; --danger: #E60000; --warn: #D97706; --bg: #F4F6F9; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #1F2937; padding-bottom: 30px; }
+    header {
+      background: var(--primary); color: #fff; padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 4px solid var(--accent); position: sticky; top: 0; z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 38px; height: 38px; border-radius: 50%; background: #fff; }
+    .brand h1 { margin: 0; font-size: 1rem; line-height: 1.2; }
+    .ust-bilgi { font-size: 0.82rem; font-weight: 700; color: #E0F2FE; margin-top: 2px; }
+    .header-actions { display: flex; gap: 6px; }
+    .btn-header { background: rgba(255,255,255,0.18); color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .container { max-width: 640px; margin: 14px auto; padding: 0 14px; }
+    .quick-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .quick-links a {
+      text-decoration: none; text-align: center; background: #fff; color: var(--primary);
+      padding: 10px; border-radius: 8px; font-weight: 600; font-size: 0.88rem;
+      border: 1px solid #DBEAFE; box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .tab-btn { background: #E5E7EB; color: #374151; border: none; padding: 10px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    .card-Acil { border-left: 5px solid var(--danger); background: #FFF5F5; }
+    .card-Ogretmen { border-left: 5px solid var(--warn); background: #FFFBEB; }
+    select, input { width: 100%; padding: 11px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 0.96rem; margin-bottom: 10px; }
+    button.primary-btn { width: 100%; background: var(--primary); color: #fff; border: none; padding: 11px; border-radius: 6px; font-weight: 600; font-size: 0.96rem; cursor: pointer; }
+    button.secondary-btn { width: 100%; background: #EEF2FF; color: var(--primary); border: 1px solid #C7D2FE; padding: 9px; border-radius: 6px; font-weight: 600; font-size: 0.88rem; cursor: pointer; margin-top: 8px; }
+    .hidden { display: none; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; color: #fff; background: var(--primary); margin-bottom: 6px; }
+    .badge-Acil { background: var(--danger); }
+    .badge-Ogretmen { background: var(--warn); }
+    .tarih { font-size: 0.78rem; color: #6B7280; margin-top: 8px; }
+    .veli-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; }
+    .ogrenci-chip { background: #DBEAFE; color: #1E3A8A; padding: 5px 10px; border-radius: 16px; font-size: 0.82rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+    .ogrenci-chip button { background: none; border: none; color: #1E3A8A; font-weight: 900; cursor: pointer; padding: 0; font-size: 0.9rem; }
+    .hata { color: var(--danger); font-size: 0.86rem; font-weight: 600; margin-top: 8px; }
+    .bilgi { color: #15803D; font-size: 0.86rem; font-weight: 600; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img src="icons/logo.png" alt="Logo">
+    <div>
+      <h1>Nalân Kaynak AL</h1>
+      <div id="ustBilgi" class="ust-bilgi hidden"></div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button id="btnVeliEkleAc" class="btn-header hidden">+ Öğrenci Ekle</button>
+    <button id="btnCikis" class="btn-header hidden">Çıkış</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Hızlı Bağlantılar -->
+  <div class="quick-links">
+    <a href="https://nalankaynakal.meb.k12.tr" target="_blank">Okul Web Sitesi</a>
+    <a href="https://e-okul.meb.gov.tr" target="_blank">e-Okul / Randevu</a>
+  </div>
+
+  <!-- Giriş Ekranı -->
+  <div id="girisAlani">
+    <div class="tabs">
+      <button id="tabVeli" class="tab-btn active">Veli Girişi</button>
+      <button id="tabOgretmen" class="tab-btn">Öğretmen Girişi</button>
+    </div>
+
+    <!-- Veli Giriş Formu -->
+    <div id="veliForm" class="card">
+      <h2 style="margin-top:0; font-size:1.05rem; color:var(--primary);">Öğrenci Bilgisi</h2>
+      <select id="sinifSec"><option value="">Sınıfınızı seçin...</option></select>
+      <input type="number" id="ogrNo" placeholder="Okul Numarası">
+      <button id="btnVeliGiris" class="primary-btn">Duyuruları Gör</button>
+      <div id="veliHata" class="hata"></div>
+    </div>
+
+    <!-- Öğretmen Giriş / Kayıt Formu -->
+    <div id="ogretmenForm" class="card hidden">
+      <h2 id="ogrBaslik" style="margin-top:0; font-size:1.05rem; color:var(--primary);">Öğretmen Girişi</h2>
+      <div id="ogrKayitAlanlari" class="hidden">
+        <input type="text" id="ogrAdSoyad" placeholder="Adınız Soyadınız">
+        <input type="text" id="ogrBrans" placeholder="Branşınız (Örn: Matematik)">
+      </div>
+      <input type="text" id="ogrKullanici" placeholder="Kullanıcı Adı (Örn: ad.soyad)">
+      <input type="password" id="ogrSifre" placeholder="Şifre">
+      <button id="btnOgrIslem" class="primary-btn">Giriş Yap</button>
+      <button id="btnOgrModDegistir" class="secondary-btn">İlk defa giriyorum (Onaylı Kayıt Talebi Oluştur)</button>
+      <div id="ogrMesaj" class="hata"></div>
+    </div>
+  </div>
+
+  <!-- Öğrenci Velisi Ekleme Kutusu (Giriş yapıldıktan sonra açılabilir) -->
+  <div id="veliEkleKutusu" class="card hidden">
+    <h2 style="margin-top:0; font-size:1rem; color:var(--primary);">Öğrenci Velisi Ekle</h2>
+    <p style="font-size:0.84rem; color:#4B5563; margin-top:0;">Velisi olduğunuz öğrencinin sınıfını ve okul numarasını ekleyin; duyuruları akışınızda görünsün.</p>
+    <select id="ekleSinifSec"><option value="">Sınıf seçin...</option></select>
+    <input type="number" id="ekleOgrNo" placeholder="Okul Numarası">
+    <div style="display:flex; gap:8px;">
+      <button id="btnOgrenciKaydet" class="primary-btn">Ekle</button>
+      <button id="btnVeliEkleKapat" class="secondary-btn" style="margin-top:0;">İptal</button>
+    </div>
+    <div id="ekleHata" class="hata"></div>
+  </div>
+
+  <!-- Duyuru Akışı -->
+  <div id="duyuruAlani" class="hidden">
+    <div id="veliChipBar" class="veli-bar hidden"></div>
+    <div id="duyuruAkisi">Yükleniyor...</div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+<script>
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>

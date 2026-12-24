@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yönetim Paneli | Nalân Kaynak AL</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root { --primary: #0B3D91; --accent: #00BFFF; --danger: #E60000; --success: #15803D; --warn: #D97706; --bg: #F4F6F9; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #1F2937; padding-bottom: 40px; }
+    header { background: var(--primary); color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid var(--accent); }
+    header h1 { margin: 0; font-size: 1.1rem; }
+    .container { max-width: 880px; margin: 20px auto; padding: 0 14px; }
+    .card { background: #fff; border-radius: 10px; padding: 18px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--primary); }
+    input, select, textarea { width: 100%; padding: 10px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 0.95rem; margin-bottom: 10px; }
+    textarea { min-height: 85px; resize: vertical; }
+    button { background: var(--primary); color: #fff; border: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .btn-danger { background: var(--danger); padding: 6px 10px; font-size: 0.8rem; }
+    .btn-success { background: var(--success); padding: 6px 10px; font-size: 0.8rem; }
+    .btn-outline { background: transparent; border: 1px solid #fff; padding: 6px 12px; }
+    .hidden { display: none; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .chip { display: inline-flex; align-items: center; gap: 5px; background: #EEF2FF; border: 1px solid #C7D2FE; padding: 5px 10px; border-radius: 16px; font-size: 0.84rem; cursor: pointer; }
+    .chip-ogr { background: #FEF3C7; border-color: #FCD34D; font-weight: 600; }
+    .chip-acil { background: #FEE2E2; border-color: #FCA5A5; font-weight: 600; }
+    .chip input { width: auto; margin: 0; }
+    .status { font-size: 0.88rem; font-weight: 600; margin-top: 8px; color: var(--primary); }
+    .item-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E5E7EB; padding: 10px 0; gap: 10px; }
+    .badge { padding: 2px 7px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; color: #fff; background: var(--primary); }
+    .badge-Acil { background: var(--danger); }
+    .badge-Ogretmen { background: var(--warn); }
+    .badge-Ozel { background: #7C3AED; }
+    .badge-Bekliyor { background: #6B7280; }
+    .badge-Onayli { background: var(--success); }
+    details summary { cursor: pointer; font-weight: 600; color: var(--primary); }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; }
+    th, td { border: 1px solid #E5E7EB; padding: 6px 8px; text-align: left; }
+    .sub-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Nalân Kaynak AL — Yönetim Paneli</h1>
+  <button id="btnLogout" class="btn-outline hidden">Çıkış</button>
+</header>
+
+<div class="container">
+  <!-- Giriş -->
+  <div id="loginCard" class="card" style="max-width: 380px; margin: 40px auto;">
+    <h2>İdareci Girişi</h2>
+    <input type="email" id="email" placeholder="E-posta">
+    <input type="password" id="password" placeholder="Şifre">
+    <button id="btnLogin" style="width: 100%;">Giriş Yap</button>
+    <div id="loginStatus" class="status" style="color: var(--danger);"></div>
+  </div>
+
+  <!-- Ana Panel -->
+  <div id="panelArea" class="hidden">
+
+    <!-- 1. Hızlı Duyuru Yayınlama (Tüm Okul / Öğretmen / Sınıf / Kişiye Özel Öğrenci) -->
+    <div class="card">
+      <h2>Hızlı Duyuru Yayınla</h2>
+      <input type="text" id="duyuruBaslik" placeholder="Başlık (İsteğe bağlı — boş bırakılırsa 'Duyuru' yazar)">
+      <textarea id="duyuruIcerik" placeholder="Duyuru metnini buraya yazın..."></textarea>
+
+      <div class="row">
+        <label class="chip chip-acil"><input type="checkbox" id="acilCheck"> Acil / Önemli Uyarı</label>
+        <label class="chip chip-ogr"><input type="checkbox" id="ogretmenCheck"> Sadece Öğretmenler</label>
+        <label class="chip"><input type="checkbox" id="tumOkulCheck" checked> Tüm Okul (Veliler)</label>
+      </div>
+
+      <!-- Sınıf veya Öğrenciye Özel Seçim -->
+      <div class="sub-box">
+        <div style="font-size:0.85rem; font-weight:600; color:var(--primary); margin-bottom:6px;">
+          Belirli Bir Sınıfa veya Öğrenciye Özel Gönder (İsteğe Bağlı):
+        </div>
+        <div class="grid-2">
+          <select id="duyuruSinifSec"><option value="">Sınıf seçin...</option></select>
+          <select id="duyuruOgrSec" disabled><option value="">Tüm sınıf (veya öğrenci seçin)</option></select>
+        </div>
+      </div>
+
+      <button id="btnYayinla" style="width: 100%;">Duyuruyu Yayınla</button>
+      <div id="duyuruStatus" class="status"></div>
+    </div>
+
+    <!-- 2. Sınıf Seçerek Günlük Devamsızlık Girişi -->
+    <div class="card">
+      <h2>Günlük Devamsızlık Bildirimi</h2>
+      <div class="grid-2">
+        <input type="date" id="devTarih">
+        <select id="devSinifSec"><option value="">Sınıf seçin...</option></select>
+      </div>
+      <select id="devOgrSec" disabled><option value="">Önce sınıf seçin...</option></select>
+
+      <div class="row" id="dersSaatleri">
+        <label class="chip"><input type="checkbox" value="Tam Gün" id="tamGunCheck"> Tam Gün</label>
+        <label class="chip"><input type="checkbox" value="1. Ders" class="ders-cb"> 1. Ders</label>
+        <label class="chip"><input type="checkbox" value="2. Ders" class="ders-cb"> 2. Ders</label>
+        <label class="chip"><input type="checkbox" value="3. Ders" class="ders-cb"> 3. Ders</label>
+        <label class="chip"><input type="checkbox" value="4. Ders" class="ders-cb"> 4. Ders</label>
+        <label class="chip"><input type="checkbox" value="5. Ders" class="ders-cb"> 5. Ders</label>
+        <label class="chip"><input type="checkbox" value="6. Ders" class="ders-cb"> 6. Ders</label>
+        <label class="chip"><input type="checkbox" value="7. Ders" class="ders-cb"> 7. Ders</label>
+        <label class="chip"><input type="checkbox" value="8. Ders" class="ders-cb"> 8. Ders</label>
+      </div>
+
+      <button id="btnDevKaydet" style="width: 100%; background: var(--warn);">Devamsızlığı Kaydet ve Veliye Göster</button>
+      <div id="devStatus" class="status"></div>
+
+      <div style="margin-top:14px;">
+        <strong style="font-size:0.9rem; color:var(--primary);">Son Kaydedilen Devamsızlıklar</strong>
+        <div id="devListesi" style="margin-top:6px;">Yükleniyor...</div>
+      </div>
+    </div>
+
+    <!-- 3. Öğretmen Onay ve Yönetimi -->
+    <div class="card">
+      <h2>Öğretmen Giriş Onayları</h2>
+      <div id="ogretmenListesi">Yükleniyor...</div>
+    </div>
+
+    <!-- 4. Yayındaki Duyurular -->
+    <div class="card">
+      <h2>Yayındaki Duyurular</h2>
+      <div id="duyuruListesi">Yükleniyor...</div>
+    </div>
+
+    <!-- 5. e-Okul Excel Aktarımı -->
+    <div class="card">
+      <details open>
+        <summary>e-Okul Bütün Sınıfların Öğrenci Listesini Yükle (Excel)</summary>
+        <p style="font-size: 0.85rem; color: #4B5563; margin-top: 8px;">
+          e-Okul'dan indirdiğiniz Excel dosyasını seçin. Sistem sadece <strong>Okul No</strong> ve <strong>Şube</strong> bilgisini alır (KVKK uyumlu).
+        </p>
+        <input type="file" id="excelFile" accept=".xls,.xlsx">
+        <button id="btnExcelYukle">Excel'i Yükle ve Sınıfları Oluştur</button>
+        <div id="excelStatus" class="status"></div>
+        <table id="sinifTablo" class="hidden">
+          <thead><tr><th>Şube</th><th>Öğrenci Sayısı</th></tr></thead>
+          <tbody id="sinifTabloBody"></tbody>
+        </table>
+      </details>
+    </div>
+
+  </div>
+</div>
+
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>
