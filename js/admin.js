@@ -35,8 +35,8 @@ document.getElementById("btnLogin").addEventListener("click", async () => {
   const password = document.getElementById("password").value;
   try {
     await signInWithEmailAndPassword(auth, email, password);
-  } catch {
-    document.getElementById("loginStatus").textContent = "E-posta veya şifre hatalı.";
+} catch (err) {
+    document.getElementById("loginStatus").textContent = "Hata: " + err.code;
   }
 });
 
